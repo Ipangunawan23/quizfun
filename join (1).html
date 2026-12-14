@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QuizFun! - Join</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --purple:#46178f; --purple-d:#2d0e5f; --tile:#8156a0;
+  --ink:#333; --dark:#333; --dark-d:#1a1a1a; --err:#c8102e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Montserrat',system-ui,sans-serif;color:#fff;overflow:hidden;background:#3b0f9e;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font:inherit;color:inherit}
+svg{display:block}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* ---------- backgrounds ---------- */
+.bg{position:fixed;inset:0;overflow:hidden;transition:opacity .6s ease}
+.bg-pin{background:linear-gradient(160deg,#7a1fe0 0%,#5a14c4 45%,#3b0f9e 100%)}
+.bg-pin .o1{position:absolute;right:-14vw;top:-34vh;width:max(62vw,520px);aspect-ratio:1;border-radius:50%;background:linear-gradient(150deg,#8f24e8 0%,#6a16b8 55%,#3d0a80 100%)}
+.bg-pin .o2{position:absolute;left:24%;top:-25%;width:46%;height:160%;background:linear-gradient(100deg,#3c0a96,#5712c0);transform:skewX(-24deg);opacity:.5}
+.bg-night{background:linear-gradient(180deg,#432471 0%,#53408c 42%,#7c6399 78%,#8a7099 100%);opacity:0}
+body[data-bg="night"] .bg-night{opacity:1}
+body[data-bg="night"] .bg-pin{opacity:0}
+.star{position:absolute;border-radius:50%;background:#fff;animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:.95}}
+.moon{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f1e8ff 0%,#c3aeea 45%,#a58fd8 100%);box-shadow:0 0 40px 8px rgba(214,196,255,.45);opacity:.55;animation:drift 16s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+
+/* ---------- chrome ---------- */
+.lang{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:30}
+.lang-btn{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:20px;background:#fff;color:#222;font-weight:800;font-size:17px}
+.lang-btn svg{width:24px;height:24px;stroke:#222;fill:none;stroke-width:1.8}
+.lang-menu{display:none;position:absolute;right:0;top:46px;background:#fff;color:#222;border-radius:10px;padding:6px;min-width:150px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.lang.open .lang-menu{display:block}
+.lang-menu button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:6px;font-weight:700;font-size:15px}
+.lang-menu button:hover{background:#f1eafb}
+.lang-menu button.on{background:#e9defa;color:var(--purple)}
+.back{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;z-index:30;height:40px;padding:0 16px;border-radius:20px;background:rgba(255,255,255,.16);font-weight:700;font-size:15px;display:none}
+.back.show{display:block}
+.back:hover{background:rgba(255,255,255,.26)}
+
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;z-index:10}
+.scr.on{display:flex}
+
+.wordmark{font-weight:900;letter-spacing:-2px;line-height:1;color:#fff;display:flex;align-items:flex-start;text-shadow:0 4px 0 rgba(0,0,0,.18)}
+.wordmark i{font-style:normal;color:#ffd23f;display:inline-block;transform:rotate(9deg) translateY(-4px);margin-left:2px}
+.wordmark.lg{font-size:clamp(54px,9vw,84px)}
+.wordmark.sm{font-size:clamp(44px,6vw,58px)}
+
+/* ---------- card ---------- */
+.card{background:#fff;color:var(--ink);border-radius:8px;width:min(92vw,396px);padding:18px 18px 18px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.card label{display:block;text-align:center;font-weight:800;font-size:17px;margin:2px 0 14px}
+.card input{width:100%;height:56px;border:2px solid #c9c9c9;border-radius:4px;background:#fff;color:var(--ink);text-align:center;font-weight:800;font-size:20px;padding:0 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.card input::placeholder{color:#7a7a7a;font-weight:700}
+.card input:focus{border-color:#333;box-shadow:0 0 0 2px #333}
+.card .err{min-height:0;color:var(--err);font-weight:700;font-size:14px;text-align:center;line-height:1.35}
+.card .err:not(:empty){margin-top:10px}
+.cta{display:block;width:100%;height:52px;margin-top:12px;border-radius:4px;background:var(--dark);color:#fff;font-weight:800;font-size:19px;box-shadow:0 4px 0 var(--dark-d);transition:transform .08s,box-shadow .08s,opacity .15s}
+.cta:hover{background:#3d3d3d}
+.cta:active{transform:translateY(3px);box-shadow:0 1px 0 var(--dark-d)}
+.cta[disabled]{opacity:.6;pointer-events:none}
+.card.shake{animation:shake .38s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+
+/* ---------- PIN screen ---------- */
+#sPin .stack{margin-top:max(22vh,150px);display:flex;flex-direction:column;align-items:center;gap:36px}
+#sPin .foot{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:15px;font-weight:500;line-height:2}
+#sPin .foot b{font-weight:800}
+#sPin .foot a{color:#fff;text-decoration:none;font-weight:600;font-size:14.5px;cursor:pointer}
+#sPin .foot a:hover{text-decoration:underline}
+#sPin .foot .sep{margin:0 6px;opacity:.85}
+
+/* ---------- name screen ---------- */
+#sName .stack{margin-top:max(24vh,160px);display:flex;flex-direction:column;align-items:center;gap:26px}
+#sName .foot{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-weight:600;font-size:16px}
+
+/* ---------- "you're in" screen ---------- */
+#sIn{justify-content:flex-start}
+#sIn .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px 76px;text-align:center;min-height:0;width:100%}
+.tile{--s:clamp(210px,min(42vw,40vh),314px);position:relative;width:var(--s);height:var(--s);background:var(--tile);border-radius:10px;display:flex;align-items:flex-end;justify-content:center}
+.tile svg.avs{height:90%;width:auto;animation:wob 3s ease-in-out infinite;transform-origin:50% 100%}
+.tile.pop{animation:pop .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes wob{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.pencil{position:absolute;right:-17px;top:-17px;width:40px;height:40px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25);transition:transform .12s}
+.pencil:hover{transform:scale(1.1)}
+.pencil svg{width:22px;height:22px;stroke:#222;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#meName{margin-top:clamp(14px,3vh,28px);font-weight:800;font-size:clamp(34px,5vw,50px);line-height:1.1;text-shadow:0 3px 8px rgba(0,0,0,.3);max-width:92vw;overflow-wrap:anywhere}
+#meMsg{margin-top:clamp(14px,3vh,30px);font-weight:700;font-size:clamp(17px,2.2vw,22px);line-height:1.4;max-width:min(92vw,760px);text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.bar{position:absolute;left:0;right:0;bottom:0;height:calc(66px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(40,16,78,.62);backdrop-filter:blur(6px);display:flex;align-items:center;gap:14px;padding-left:22px;padding-right:12px;overflow:visible}
+.bar .mini{width:84px;height:84px;align-self:flex-end;margin-bottom:calc(-6px + env(safe-area-inset-bottom));flex:none;overflow:hidden;display:flex;align-items:flex-end}
+.bar .mini svg{width:100%;height:auto}
+.bar .nm{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.react{margin-left:auto;flex:none;width:76px;height:50px;border-radius:6px;background:rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:13px;transition:background .15s}
+.react:hover{background:rgba(255,255,255,.22)}
+.react svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round}
+.tray{position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));display:none;gap:4px;background:#fff;border-radius:30px;padding:6px 8px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.tray.on{display:flex;animation:pop .25s cubic-bezier(.2,1.5,.4,1);transform-origin:90% 100%}
+.tray button{font-size:28px;line-height:1;width:46px;height:46px;border-radius:50%;transition:transform .1s,background .15s}
+.tray button:hover{background:#f1eafb;transform:scale(1.18)}
+.fly{position:fixed;bottom:90px;font-size:44px;pointer-events:none;z-index:50;animation:fly 1.8s ease-out forwards}
+@keyframes fly{0%{opacity:0;transform:translateY(0) scale(.5)}12%{opacity:1;transform:translateY(-30px) scale(1.1)}100%{opacity:0;transform:translateY(-52vh) scale(1)}}
+
+/* ---------- end / removed screen ---------- */
+#sEnd .box{margin:auto;text-align:center;padding:24px;max-width:420px}
+#sEnd h2{font-weight:900;font-size:clamp(26px,5vw,34px);line-height:1.2;text-shadow:0 3px 8px rgba(0,0,0,.3)}
+#sEnd p{margin-top:12px;font-weight:600;opacity:.92}
+#sEnd .cta{margin-top:26px;background:#fff;color:#222;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#sEnd .cta:hover{background:#f3f3f3}
+
+/* ---------- avatar editor ---------- */
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(20,6,46,.6);padding:16px}
+.modal.on{display:grid}
+.sheet{background:#fff;color:var(--ink);border-radius:12px;width:min(96vw,440px);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+.sheet h3{font-weight:800;font-size:19px;text-align:center}
+.sheet h4{font-weight:700;font-size:14px;margin:16px 0 8px;color:#555}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.opt{aspect-ratio:1;border-radius:8px;background:var(--tile);display:grid;place-items:end center;padding:6px 4px 0;border:3px solid transparent;overflow:hidden;transition:transform .1s}
+.opt:hover{transform:translateY(-2px)}
+.opt.on{border-color:#ffd23f;box-shadow:0 0 0 2px #46178f}
+.opt svg{width:100%;height:auto}
+.sheet .row{display:flex;gap:10px;margin-top:20px}
+.sheet .row .cta{margin-top:0}
+.cta.ghost{background:#ececec;color:#333;box-shadow:0 4px 0 #cfcfcf}
+.cta.ghost:hover{background:#e3e3e3}
+
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#222;color:#fff;padding:10px 18px;border-radius:8px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:520px){
+  #sPin .stack{margin-top:max(18vh,120px)}
+  .bar .nm{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+</head>
+<body data-bg="pin">
+
+<!-- backgrounds -->
+<div class="bg bg-pin" aria-hidden="true"><div class="o2"></div><div class="o1"></div></div>
+<div class="bg bg-night" aria-hidden="true" id="night"></div>
+
+<!-- chrome -->
+<button class="back" id="back" data-t="Back">Back</button>
+<div class="lang" id="lang">
+  <button class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/></svg>
+    <span id="langCode">EN</span>
+  </button>
+  <div class="lang-menu" id="langMenu" role="listbox">
+    <button role="option" data-lang="en">English</button>
+    <button role="option" data-lang="id">Indonesia</button>
+  </div>
+</div>
+
+<!-- 1. PIN -->
+<section class="scr on" id="sPin">
+  <div class="stack">
+    <div class="wordmark lg" aria-label="QuizFun!">QuizFun<i>!</i></div>
+    <form class="card" id="pinForm" novalidate>
+      <label for="pinIn" data-t="Enter game PIN">Enter game PIN</label>
+      <input id="pinIn" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="pinErr">
+      <p class="err" id="pinErr" role="alert"></p>
+      <button class="cta" id="pinBtn" type="submit" data-t="Join">Join</button>
+    </form>
+  </div>
+  <div class="foot">
+    <div><span data-t="Create your own quiz for FREE at">Create your own quiz for FREE at</span> <b>quizfun.app</b></div>
+    <div><a data-toast="Terms: coming soon"><span data-t="Terms">Terms</span></a><span class="sep">|</span><a data-toast="Privacy: coming soon"><span data-t="Privacy">Privacy</span></a><span class="sep">|</span><a data-toast="Cookie notice: coming soon"><span data-t="Cookie notice">Cookie notice</span></a></div>
+  </div>
+</section>
+
+<!-- 2. Nickname -->
+<section class="scr" id="sName">
+  <div class="stack">
+    <div class="wordmark sm" aria-label="QuizFun!">QuizFun<i>!</i></div>
+    <form class="card" id="nameForm" novalidate>
+      <label for="nameIn" data-t="Nickname">Nickname</label>
+      <input id="nameIn" maxlength="15" autocomplete="off" spellcheck="false" data-tp="Enter your nickname" placeholder="Enter your nickname" aria-describedby="nameErr">
+      <p class="err" id="nameErr" role="alert"></p>
+      <button class="cta" id="nameBtn" type="submit" data-t="OK, go!">OK, go!</button>
+    </form>
+  </div>
+  <div class="foot" data-t="Don't use your real name">Don't use your real name</div>
+</section>
+
+<!-- 3. You're in -->
+<section class="scr" id="sIn">
+  <div class="mid">
+    <div class="tile" id="tile">
+      <svg class="avs" id="meAv" viewBox="0 -8 100 108"></svg>
+      <button class="pencil" id="edit" aria-label="Edit character">
+        <svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg>
+      </button>
+    </div>
+    <h1 id="meName"></h1>
+    <p id="meMsg" data-t="You're in! See your nickname on screen?">You're in! See your nickname on screen?</p>
+  </div>
+  <div class="tray" id="tray" role="menu"></div>
+  <div class="bar">
+    <div class="mini" id="miniAv"></div>
+    <span class="nm" id="barName"></span>
+    <button class="react" id="reactBtn" aria-haspopup="menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><path d="M8 12h.01M14 12h.01M7.5 15.5q3.5 3 7 0"/><path d="M19 2v6M16 5h6"/></svg>
+      <span data-t="React">React</span>
+    </button>
+  </div>
+</section>
+
+<!-- 4. Removed / ended -->
+<section class="scr" id="sEnd">
+  <div class="box">
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <button class="cta" id="endBtn" data-t="Join another game">Join another game</button>
+  </div>
+</section>
+
+<!-- avatar editor -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <h3 id="mTitle" data-t="Choose your character">Choose your character</h3>
+    <h4 data-t="Character">Character</h4>
+    <div class="grid" id="gAn"></div>
+    <h4 data-t="Hat">Hat</h4>
+    <div class="grid" id="gHat"></div>
+    <div class="row">
+      <button class="cta ghost" id="mCancel" data-t="Cancel">Cancel</button>
+      <button class="cta" id="mSave" data-t="Save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* =====================================================================
+     1) TRANSPORT  -  the ONLY part you swap for a real backend.
+     Demo mode: BroadcastChannel + localStorage events, so a host tab and
+     a join tab in the SAME browser can talk. For phones on other devices,
+     replace send()/on() with WebSocket / Firebase / Supabase Realtime,
+     keeping the same message objects (see PROTOCOL below).
+     ===================================================================== */
+  const Net=(()=>{
+    const subs=new Set(), seen=new Set(), refs={};
+    const cfg=window.FIREBASE_CONFIG;
+    let db=null;
+    if(cfg&&window.firebase){ firebase.initializeApp(cfg); db=firebase.database(); }
+    const bc=!db&&'BroadcastChannel' in window?new BroadcastChannel('quizfun-live'):null;
+    const deliver=m=>{ if(!m||!m._i||seen.has(m._i))return; seen.add(m._i);
+      if(seen.size>300) seen.delete(seen.values().next().value); subs.forEach(f=>f(m)); };
+    if(bc) bc.onmessage=e=>deliver(e.data);
+    const watch=pin=>{ if(!db)return null; if(!refs[pin]){ refs[pin]=db.ref('quizfun/'+pin+'/msgs');
+      refs[pin].on('child_added',s=>deliver(s.val()),err=>console.error('Firebase:',err)); } return refs[pin]; };
+    return {
+      watch,
+      send(m){ m={...m,_i:Math.random().toString(36).slice(2)+Date.now()}; seen.add(m._i);
+        if(db){ const r=watch(m.pin).push(); r.onDisconnect().remove(); r.set(m); setTimeout(()=>r.remove(),10000); }
+        else if(bc) bc.postMessage(m); },
+      on(f){ subs.add(f); return ()=>subs.delete(f); }
+    };
+  })();
+  /* PROTOCOL (all messages carry the game `pin`)
+     player -> host : ping{cid}  join{cid,name,a,hat}  update{cid,a,hat}  react{cid,e}  hb{cid}
+     host -> player : pong{cid,locked}  joinres{cid,ok,reason}  start  kick{pid}  end
+     reasons: dup | locked | name                                                     */
+
+  const cid=(()=>{ try{ let c=sessionStorage.getItem('qf_cid'); if(!c){c='p'+Math.random().toString(36).slice(2,10);sessionStorage.setItem('qf_cid',c);} return c; }catch(_){ return 'p'+Math.random().toString(36).slice(2,10); } })();
+  function ask(msg,type,ms=6000){
+    return new Promise(res=>{
+      const off=Net.on(m=>{ if(m.t===type&&m.cid===cid&&m.pin===msg.pin){ off(); clearTimeout(tm); res(m); } });
+      const tm=setTimeout(()=>{ off(); res(null); },ms);
+      Net.send(msg);
+    });
+  }
+
+  /* =====================================================================
+     2) i18n  (EN / ID)
+     ===================================================================== */
+  const LANG_KEY='quizfun_lang';
+  const ID={
+    'Enter game PIN':'Masukkan PIN','Join':'Bergabung',
+    'Create your own quiz for FREE at':'Buat kuis sendiri GRATIS di',
+    'Terms':'Ketentuan','Privacy':'Privasi','Cookie notice':'Pemberitahuan cookie',
+    'Nickname':'Nama panggilan','Enter your nickname':'Masukkan nama panggilan Anda',
+    'OK, go!':'Oke, mulai!',"Don't use your real name":'Jangan gunakan nama asli',
+    "You're in! See your nickname on screen?":'Anda sudah masuk! Sudah lihat nama panggilan Anda di layar?',
+    'The game is starting! Eyes on the big screen.':'Permainan dimulai! Lihat layar utama.',
+    'React':'Bereaksi','Back':'Kembali',
+    'Choose your character':'Pilih karakter Anda','Character':'Karakter','Hat':'Topi','Save':'Simpan','Cancel':'Batal',
+    'Enter the 6-digit game PIN':'Masukkan PIN permainan 6 digit',
+    'Game not found. Check the PIN and try again.':'Permainan tidak ditemukan. Periksa PIN lalu coba lagi.',
+    'This game is locked. No new players can join.':'Permainan ini dikunci. Pemain baru tidak bisa bergabung.',
+    'Enter a nickname':'Masukkan nama panggilan',
+    'That nickname is already taken':'Nama panggilan itu sudah dipakai',
+    'Could not reach the game. Check the PIN.':'Tidak dapat terhubung ke permainan. Periksa PIN.',
+    'You were removed from the game':'Anda dikeluarkan dari permainan',
+    'The host removed you from this session.':'Host mengeluarkan Anda dari sesi ini.',
+    'The host ended this session':'Host mengakhiri sesi ini',
+    'Thanks for playing!':'Terima kasih sudah bermain!',
+    'Join another game':'Gabung permainan lain',
+    'Terms: coming soon':'Ketentuan: segera hadir','Privacy: coming soon':'Privasi: segera hadir','Cookie notice: coming soon':'Pemberitahuan cookie: segera hadir'
+  };
+  let lang='en';
+  const tr=k=>(lang==='id'&&ID[k]!==undefined)?ID[k]:k;
+  let errKeys={pin:'',name:''}, endKeys=['',''];
+  function applyLang(){
+    document.documentElement.lang=lang; $('#langCode').textContent=lang.toUpperCase();
+    $$('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));
+    $$('[data-tp]').forEach(e=>e.placeholder=tr(e.dataset.tp));
+    $('#pinErr').textContent=errKeys.pin?tr(errKeys.pin):''; $('#nameErr').textContent=errKeys.name?tr(errKeys.name):'';
+    if(endKeys[0]){ $('#endTitle').textContent=tr(endKeys[0]); $('#endText').textContent=tr(endKeys[1]); }
+    if(S.started) $('#meMsg').textContent=tr('The game is starting! Eyes on the big screen.');
+    $$('#langMenu [data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+  }
+  function setLang(l,save){ lang=l; applyLang(); if(save){ try{localStorage.setItem(LANG_KEY,l);}catch(_){} } }
+  $('#langBtn').onclick=e=>{ e.stopPropagation(); const o=$('#lang').classList.toggle('open'); $('#langBtn').setAttribute('aria-expanded',o); };
+  $('#langMenu').onclick=e=>{ const b=e.target.closest('[data-lang]'); if(!b)return; setLang(b.dataset.lang,true); $('#lang').classList.remove('open'); };
+  document.addEventListener('click',e=>{ if(!e.target.closest('#lang')) $('#lang').classList.remove('open'); if(!e.target.closest('#tray,#reactBtn')) closeTray(); });
+
+  let tt; function toast(k){ const t=$('#toast'); t.textContent=tr(k); t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),1800); }
+  document.addEventListener('click',e=>{ const t=e.target.closest('[data-toast]'); if(t) toast(t.dataset.toast); });
+
+  /* =====================================================================
+     3) Characters (same set the host lobby renders)
+     ===================================================================== */
+  const AN=[
+    {n:'Bear',c:'#b07a4a',e:'r',m:'#ecd2ac'},{n:'Raccoon',c:'#9aa0a8',e:'p',m:'#f2f4f5',k:1},
+    {n:'Fox',c:'#f28c3a',e:'p',m:'#fff'},{n:'Bunny',c:'#cdb89e',e:'l',m:'#fff'},
+    {n:'Frog',c:'#5fbf4a',e:'f',m:'#cdf29c'},{n:'Gorilla',c:'#4d4d57',e:'r',m:'#8e7f72'},
+    {n:'Panda',c:'#f6f6f6',e:'r',ec:'#222',m:'#fff',k:1},{n:'Cat',c:'#f2b84b',e:'p',m:'#fff2cf'}];
+  const HATS=['','cone','helmet','cap'];
+  function avInner(a,hat){
+    a=AN[a%AN.length]; const ec=a.ec||a.c;
+    const ear=a.e==='r'?`<circle cx="22" cy="26" r="12" fill="${ec}"/><circle cx="78" cy="26" r="12" fill="${ec}"/>`
+      :a.e==='p'?`<path d="M14 40L20 8l24 18zM86 40L80 8 56 26z" fill="${ec}"/>`
+      :a.e==='l'?`<ellipse cx="34" cy="16" rx="8" ry="22" fill="${a.c}"/><ellipse cx="66" cy="16" rx="8" ry="22" fill="${a.c}"/>`
+      :`<circle cx="28" cy="26" r="13" fill="${a.c}"/><circle cx="72" cy="26" r="13" fill="${a.c}"/>`;
+    const hi=Math.max(0,HATS.indexOf(hat));
+    const hatS=['',
+      '<path d="M32 28L50 -6 68 28z" fill="#ff5ca8"/><circle cx="50" cy="-6" r="5" fill="#ffd54f"/>',
+      '<path d="M14 40Q50 -12 86 40z" fill="#f6a21a"/><rect x="42" y="12" width="16" height="9" rx="4" fill="#fff6a8"/>',
+      '<path d="M20 36Q50 0 80 36z" fill="#1368ce"/><rect x="60" y="32" width="30" height="6" rx="3" fill="#0e4f9e"/>'][hi];
+    return `${ear}<circle cx="50" cy="58" r="38" fill="${a.c}"/>
+      ${a.k?`<ellipse cx="36" cy="52" rx="12" ry="10" fill="#2a2a33" transform="rotate(-15 36 52)"/><ellipse cx="64" cy="52" rx="12" ry="10" fill="#2a2a33" transform="rotate(15 64 52)"/>`:''}
+      <circle cx="37" cy="52" r="9" fill="#fff"/><circle cx="63" cy="52" r="9" fill="#fff"/><circle cx="39" cy="53" r="4.5" fill="#222"/><circle cx="61" cy="53" r="4.5" fill="#222"/>
+      <ellipse cx="50" cy="72" rx="17" ry="12" fill="${a.m}"/><ellipse cx="50" cy="66" rx="5" ry="3.5" fill="#333"/><path d="M42 75q8 7 16 0" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>${hatS}`;
+  }
+  const av=(a,hat)=>`<svg viewBox="0 -8 100 108" aria-hidden="true">${avInner(a,hat)}</svg>`;
+
+  /* =====================================================================
+     4) State + screens
+     ===================================================================== */
+  const S={pin:'',name:'',a:Math.floor(Math.random()*AN.length),hat:HATS[Math.floor(Math.random()*HATS.length)],joined:false,started:false};
+  let hbTimer=null, offNet=null;
+  const SESS='qf_session';
+
+  function go(id){
+    $$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+    document.body.dataset.bg=(id==='sPin')?'pin':'night';
+    $('#back').classList.toggle('show',id==='sName');
+    $('#lang').style.display=(id==='sIn')?'none':'';
+  }
+  const setErr=(which,key)=>{ errKeys[which]=key; $('#'+which+'Err').textContent=key?tr(key):''; if(key){ const c=$('#'+which+'Form'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } };
+  const busy=(btn,on)=>{ btn.disabled=on; };
+
+  /* night sky */
+  (function sky(){
+    const n=$('#night'); let h='';
+    for(let i=0;i<110;i++){ const s=Math.random()<.1?3:Math.random()<.4?2:1.4;
+      h+=`<i class="star" style="left:${Math.random()*100}%;top:${Math.random()*100}%;width:${s}px;height:${s}px;animation-delay:-${(Math.random()*4).toFixed(2)}s"></i>`; }
+    [[12,3,160,0],[62,28,110,-5],[28,42,120,-9],[16,98,90,-3],[88,70,70,-7]].forEach(([x,y,s,d])=>{
+      h+=`<i class="moon" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${d}s"></i>`; });
+    n.innerHTML=h;
+  })();
+
+  /* ---- step 1: PIN ---- */
+  const pinIn=$('#pinIn');
+  pinIn.addEventListener('input',()=>{ pinIn.value=pinIn.value.replace(/\D/g,'').slice(0,6); if(errKeys.pin) setErr('pin',''); });
+  $('#pinForm').addEventListener('submit',e=>{ e.preventDefault(); checkPin(pinIn.value); });
+  async function checkPin(pin){
+    if(!/^\d{6}$/.test(pin)){ setErr('pin','Enter the 6-digit game PIN'); return false; }
+    setErr('pin',''); busy($('#pinBtn'),true);
+    const r=await ask({t:'ping',pin,cid},'pong');
+    busy($('#pinBtn'),false);
+    if(!r){ setErr('pin','Game not found. Check the PIN and try again.'); return false; }
+    if(r.locked){ setErr('pin','This game is locked. No new players can join.'); return false; }
+    S.pin=pin; setErr('name',''); go('sName'); setTimeout(()=>$('#nameIn').focus(),60); return true;
+  }
+
+  /* ---- step 2: nickname ---- */
+  const nameIn=$('#nameIn');
+  nameIn.addEventListener('input',()=>{ if(errKeys.name) setErr('name',''); });
+  $('#back').onclick=()=>{ go('sPin'); pinIn.focus(); };
+  $('#nameForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=nameIn.value.replace(/\s+/g,' ').trim().slice(0,15);
+    if(!name){ setErr('name','Enter a nickname'); return; }
+    setErr('name',''); busy($('#nameBtn'),true);
+    const r=await ask({t:'join',pin:S.pin,cid,name,a:S.a,hat:S.hat},'joinres');
+    busy($('#nameBtn'),false);
+    if(!r){ setErr('pin','Could not reach the game. Check the PIN.'); go('sPin'); return; }
+    if(!r.ok){
+      if(r.reason==='dup') setErr('name','That nickname is already taken');
+      else if(r.reason==='locked'){ setErr('pin','This game is locked. No new players can join.'); go('sPin'); }
+      else setErr('name','Enter a nickname');
+      return;
+    }
+    S.name=name; enterLobby();
+  });
+
+  /* ---- step 3: in the lobby ---- */
+  function enterLobby(){
+    S.joined=true; S.started=false;
+    try{ sessionStorage.setItem(SESS,JSON.stringify({pin:S.pin,name:S.name,a:S.a,hat:S.hat})); }catch(_){}
+    $('#meName').textContent=S.name; $('#barName').textContent=S.name;
+    $('#meMsg').textContent=tr("You're in! See your nickname on screen?");
+    paintAvatar(); go('sIn');
+    const t=$('#tile'); t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
+    listen(); clearInterval(hbTimer); hbTimer=setInterval(()=>Net.send({t:'hb',pin:S.pin,cid}),4000);
+    Net.send({t:'hb',pin:S.pin,cid});
+  }
+  function paintAvatar(){
+    $('#meAv').innerHTML=avInner(S.a,S.hat); $('#miniAv').innerHTML=av(S.a,S.hat);
+  }
+  function listen(){
+    if(offNet) offNet();
+    offNet=Net.on(m=>{
+      if(m.pin!==S.pin||!S.joined) return;
+      if(m.t==='kick'&&m.pid===cid) leave('You were removed from the game','The host removed you from this session.');
+      else if(m.t==='end') leave('The host ended this session','Thanks for playing!');
+      else if(m.t==='start'){ S.started=true; $('#meMsg').textContent=tr('The game is starting! Eyes on the big screen.'); }
+    });
+  }
+  function leave(title,text){
+    S.joined=false; S.started=false; clearInterval(hbTimer); if(offNet){offNet();offNet=null;}
+    try{ sessionStorage.removeItem(SESS); }catch(_){}
+    endKeys=[title,text]; $('#endTitle').textContent=tr(title); $('#endText').textContent=tr(text);
+    closeTray(); go('sEnd');
+  }
+  $('#endBtn').onclick=()=>{ endKeys=['','']; S.pin=''; pinIn.value=''; nameIn.value=''; setErr('pin',''); go('sPin'); pinIn.focus(); };
+
+  /* ---- reactions ---- */
+  const EMO=['👍','😂','😮','❤️','🎉','👏'];
+  $('#tray').innerHTML=EMO.map(e=>`<button role="menuitem" data-e="${e}" aria-label="${e}">${e}</button>`).join('');
+  const closeTray=()=>{ $('#tray').classList.remove('on'); $('#reactBtn').setAttribute('aria-expanded','false'); };
+  $('#reactBtn').onclick=e=>{ e.stopPropagation(); const o=$('#tray').classList.toggle('on'); $('#reactBtn').setAttribute('aria-expanded',o); };
+  let lastReact=0;
+  $('#tray').onclick=e=>{
+    const b=e.target.closest('[data-e]'); if(!b)return;
+    const now=Date.now(); if(now-lastReact<700)return; lastReact=now;
+    Net.send({t:'react',pin:S.pin,cid,e:b.dataset.e}); closeTray();
+    const f=document.createElement('div'); f.className='fly'; f.textContent=b.dataset.e;
+    f.style.right=(24+Math.random()*50)+'px'; document.body.appendChild(f); setTimeout(()=>f.remove(),1900);
+  };
+
+  /* ---- avatar editor ---- */
+  let draft={a:0,hat:''};
+  function renderEditor(){
+    $('#gAn').innerHTML=AN.map((x,i)=>`<button class="opt ${i===draft.a?'on':''}" data-a="${i}" aria-label="${x.n}" aria-pressed="${i===draft.a}">${av(i,draft.hat)}</button>`).join('');
+    $('#gHat').innerHTML=HATS.map((h,i)=>`<button class="opt ${h===draft.hat?'on':''}" data-h="${h}" aria-label="${h||'No hat'}" aria-pressed="${h===draft.hat}">${av(draft.a,h)}</button>`).join('');
+  }
+  $('#edit').onclick=()=>{ draft={a:S.a,hat:S.hat}; renderEditor(); $('#modal').classList.add('on'); };
+  $('#gAn').onclick=e=>{ const b=e.target.closest('[data-a]'); if(!b)return; draft.a=+b.dataset.a; renderEditor(); };
+  $('#gHat').onclick=e=>{ const b=e.target.closest('[data-h]'); if(!b)return; draft.hat=b.dataset.h; renderEditor(); };
+  const closeModal=()=>$('#modal').classList.remove('on');
+  $('#mCancel').onclick=closeModal;
+  $('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); closeTray(); } });
+  $('#mSave').onclick=()=>{
+    S.a=draft.a; S.hat=draft.hat; paintAvatar(); closeModal();
+    try{ sessionStorage.setItem(SESS,JSON.stringify({pin:S.pin,name:S.name,a:S.a,hat:S.hat})); }catch(_){}
+    if(S.joined) Net.send({t:'update',pin:S.pin,cid,a:S.a,hat:S.hat});
+  };
+
+  /* =====================================================================
+     5) Boot: language, ?pin= deep link (QR), and refresh-rejoin
+     ===================================================================== */
+  (async function boot(){
+    let l='en'; try{ l=localStorage.getItem(LANG_KEY)||''; }catch(_){}
+    if(!l) l=(navigator.language||'').toLowerCase().startsWith('id')?'id':'en';
+    setLang(l,false);
+
+    let saved=null; try{ saved=JSON.parse(sessionStorage.getItem(SESS)||'null'); }catch(_){}
+    const urlPin=(new URLSearchParams(location.search).get('pin')||'').replace(/\D/g,'').slice(0,6);
+
+    // refresh while already in a game: silently rejoin with the same identity
+    if(saved && (!urlPin||urlPin===saved.pin)){
+      S.pin=saved.pin; S.name=saved.name; S.a=saved.a; S.hat=saved.hat;
+      const r=await ask({t:'join',pin:S.pin,cid,name:S.name,a:S.a,hat:S.hat},'joinres',6000);
+      if(r&&r.ok){ enterLobby(); return; }
+      try{ sessionStorage.removeItem(SESS); }catch(_){}
+    }
+    // QR / link with ?pin=123456 -> skip straight to nickname
+    if(urlPin){ pinIn.value=urlPin; const ok=await checkPin(urlPin); if(ok) return; }
+    pinIn.focus();
+  })();
+})();
+</script>
+</body>
+</html>
